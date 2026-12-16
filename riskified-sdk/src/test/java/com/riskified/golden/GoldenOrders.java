@@ -837,7 +837,7 @@ public final class GoldenOrders {
     static KycDetails kycDetails() {
         KycDetails kyc = new KycDetails();
         kyc.setVendorName("Example KYC");
-        kyc.setUpdateAt(date("2023-02-01T00:00:00Z"));
+        kyc.setUpdatedAt(date("2023-02-01T00:00:00Z"));
         kyc.setKycVerified(true);
         kyc.setKycType("strong");
         return kyc;

@@ -17,6 +17,7 @@ import com.riskified.models.CheckoutDeniedOrder;
 import com.riskified.models.CreditCardPaymentDetails;
 import com.riskified.models.DigitalLineItem;
 import com.riskified.models.IPaymentDetails;
+import com.riskified.models.KycDetails;
 import com.riskified.models.NonChbPaymentDetails;
 import com.riskified.models.RideLineItem;
 import com.riskified.models.PaypalPaymentDetails;
@@ -39,6 +40,7 @@ public class JSONFormater {
                 .registerTypeAdapterFactory(rideLineItemSerializer(legacyWireFormat))
                 .registerTypeAdapterFactory(checkoutDeniedOrderSerializer(legacyWireFormat))
                 .registerTypeAdapterFactory(digitalLineItemSerializer(legacyWireFormat))
+                .registerTypeAdapterFactory(kycDetailsSerializer(legacyWireFormat))
                 .create();
         return gson.toJson(obj);
     }
@@ -168,6 +170,42 @@ public class JSONFormater {
 
                     @Override
                     public DigitalLineItem read(JsonReader in) throws IOException {
+                        return delegate.read(in);
+                    }
+                };
+            }
+        };
+    }
+
+    // KycDetails: updated_at is the documented key; update_at is the original, misnamed one (DEV-149310). The value is
+    // sent under both keys until update_at is removed in a future major version. The legacy wire format sends it under
+    // update_at only, as 6.5.x did.
+    static TypeAdapterFactory kycDetailsSerializer(final boolean legacyWireFormat) {
+        return new TypeAdapterFactory() {
+            @SuppressWarnings("unchecked")
+            public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
+                if (type.getRawType() != KycDetails.class) {
+                    return null;
+                }
+                final TypeAdapter<KycDetails> delegate = (TypeAdapter<KycDetails>) gson.getDelegateAdapter(this, type);
+                final TypeAdapter<JsonElement> elements = gson.getAdapter(JsonElement.class);
+                return (TypeAdapter<T>) new TypeAdapter<KycDetails>() {
+                    @Override
+                    public void write(JsonWriter out, KycDetails value) throws IOException {
+                        if (value == null) {
+                            out.nullValue();
+                            return;
+                        }
+                        JsonObject json = delegate.toJsonTree(value).getAsJsonObject();
+                        JsonElement updatedAt = legacyWireFormat ? json.remove("updated_at") : json.get("updated_at");
+                        if (updatedAt != null && !updatedAt.isJsonNull()) {
+                            json.add("update_at", updatedAt.deepCopy());
+                        }
+                        elements.write(out, json);
+                    }
+
+                    @Override
+                    public KycDetails read(JsonReader in) throws IOException {
                         return delegate.read(in);
                     }
                 };
