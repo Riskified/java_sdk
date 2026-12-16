@@ -10,7 +10,7 @@ import java.util.Properties;
  */
 final class SdkVersion {
 
-    static final String FALLBACK = "6.6.0";
+    static final String FALLBACK = "6.7.0";
     static final String VALUE = load();
 
     private SdkVersion() {
