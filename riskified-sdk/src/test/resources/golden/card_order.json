@@ -95,9 +95,10 @@
       "kyc_details": [
         {
           "vendor_name": "Example KYC",
-          "update_at": "2023-02-01T00:00:00Z",
+          "updated_at": "2023-02-01T00:00:00Z",
           "kyc_verified": true,
-          "kyc_type": "strong"
+          "kyc_type": "strong",
+          "update_at": "2023-02-01T00:00:00Z"
         }
       ]
     },
